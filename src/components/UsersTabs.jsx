@@ -8,6 +8,7 @@ function UsersTabs({ selectedUser, users, setSelectedUser }) {
         isActive={selectedUser === 0}
         handleSelectUser={() => setSelectedUser(0)}
         label="All"
+        data="FilterAllUsers"
       />
       {users.map(user => (
         <UserTab
@@ -15,6 +16,7 @@ function UsersTabs({ selectedUser, users, setSelectedUser }) {
           label={user.name}
           isActive={user.id === selectedUser}
           handleSelectUser={() => setSelectedUser(user.id)}
+          data="FilterUser"
         />
       ))}
       {/* <a
