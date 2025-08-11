@@ -5,6 +5,7 @@ import './App.scss';
 import usersFromServer from './api/users';
 import categoriesFromServer from './api/categories';
 import productsFromServer from './api/products';
+import UsersTabs from './components/UsersTabs';
 
 const products = productsFromServer.map(product => {
   const category = categoriesFromServer.find(c => c.id === product.categoryId);
@@ -20,6 +21,7 @@ const products = productsFromServer.map(product => {
 export const App = () => {
   const [selectedUser, setSelectedUser] = useState(0);
   const [searchText, setSearchText] = useState('');
+  const [sortType, setSortType] = useState('');
   const [selectedCategories, setSelectedCategories] = useState({
     all: true,
     grocery: false,
@@ -30,15 +32,15 @@ export const App = () => {
   });
   let filteredProducts = [...products];
 
+  const isCategoriesSelected = (categories = selectedCategories) => {
+    const filters = { ...categories };
+
+    delete filters.all;
+
+    return Object.values(filters).some(filter => filter);
+  };
+
   function selectCategory(categoryName) {
-    const isCategoriesSelected = () => {
-      const filters = { ...selectedCategories };
-
-      delete filters.all;
-
-      return Object.values(filters).some(filter => filter);
-    };
-
     if (categoryName === 'all') {
       setSelectedCategories({
         all: true,
@@ -49,11 +51,11 @@ export const App = () => {
         clothes: false,
       });
     } else {
-      setSelectedCategories(currFilters => ({
-        ...currFilters,
-        all: !isCategoriesSelected(),
-        [categoryName]: !currFilters[categoryName],
-      }));
+      const copy = { ...selectedCategories };
+
+      copy[categoryName] = !copy[categoryName];
+      copy.all = !isCategoriesSelected(copy);
+      setSelectedCategories(copy);
     }
   }
 
@@ -64,11 +66,24 @@ export const App = () => {
       copy = copy.filter(product => product.user.id === userId);
     }
 
+    if (isCategoriesSelected()) {
+      copy = copy.filter(
+        product => selectedCategories[product.category.title.toLowerCase()],
+      );
+    }
+
     if (q) {
       copy = copy.filter(product => {
         return product.name.toLowerCase().includes(q.toLowerCase());
       });
     }
+
+    // copy.sort((product1, product)=>{
+    //   switch(sortType){
+    //     case 'product':
+    //       return product1
+    //   }
+    // })
 
     return copy;
   }
@@ -76,6 +91,14 @@ export const App = () => {
   function clearAllFilters() {
     setSelectedUser(0);
     setSearchText('');
+    setSelectedCategories({
+      all: true,
+      grocery: false,
+      drinks: false,
+      fruits: false,
+      electronics: false,
+      clothes: false,
+    });
   }
 
   filteredProducts = filterProductsBy(selectedUser, searchText);
@@ -88,28 +111,11 @@ export const App = () => {
         <div className="block">
           <nav className="panel">
             <p className="panel-heading">Filters</p>
-
-            <p className="panel-tabs has-text-weight-bold">
-              <a
-                data-cy="FilterAllUsers"
-                href="#/"
-                className={`${selectedUser === 0 ? 'is-active' : ''}`}
-                onClick={() => setSelectedUser(0)}
-              >
-                All
-              </a>
-              {usersFromServer.map(user => (
-                <a
-                  key={user.id}
-                  data-cy="FilterUser"
-                  href={`#/${user.id}`}
-                  className={`${user.id === selectedUser ? 'is-active' : ''}`}
-                  onClick={() => setSelectedUser(user.id)}
-                >
-                  {user.name}
-                </a>
-              ))}
-            </p>
+            <UsersTabs
+              users={usersFromServer}
+              selectedUser={selectedUser}
+              setSelectedUser={setSelectedUser}
+            />
 
             <div className="panel-block">
               <p className="control has-icons-left has-icons-right">
