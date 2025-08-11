@@ -23,8 +23,8 @@ export const App = () => {
   const [selectedUser, setSelectedUser] = useState(0);
   const [searchText, setSearchText] = useState('');
   const [sortType, setSortType] = useState('');
-  const [sortOrder, setSortOrder] = useState('asc');
-  const [count, setCount] = useState(1);
+  const [sortOrder, setSortOrder] = useState('');
+  const [count, setCount] = useState(0);
 
   const [selectedCategories, setSelectedCategories] = useState({
     all: true,
@@ -40,6 +40,7 @@ export const App = () => {
     if (sortType !== type) {
       setSortType(type);
       setSortOrder('asc');
+      setCount(1);
     } else {
       switch (count) {
         case 1: {
@@ -49,9 +50,9 @@ export const App = () => {
         }
 
         case 2: {
-          setSortOrder('asc');
-          sortType('');
-          setCount(1);
+          setSortOrder('');
+          setSortType('');
+          setCount(0);
           break;
         }
 
@@ -107,12 +108,42 @@ export const App = () => {
       });
     }
 
-    // copy.sort((product1, product)=>{
-    //   switch(sortType){
-    //     case 'product':
-    //       return product1
-    //   }
-    // })
+    if (sortType) {
+      copy.sort((product1, product2) => {
+        switch (sortType) {
+          case 'product': {
+            const res = product1.name
+              .toLowerCase()
+              .localeCompare(product2.name.toLowerCase());
+
+            return sortOrder === 'asc' ? res : res * -1;
+          }
+
+          case 'category': {
+            const res = product1.category.title
+              .toLowerCase()
+              .localeCompare(product2.category.title.toLowerCase());
+
+            return sortOrder === 'asc' ? res : res * -1;
+          }
+
+          case 'user': {
+            const res = product1.user.name
+              .toLowerCase()
+              .localeCompare(product2.user.name.toLowerCase());
+
+            return sortOrder === 'asc' ? res : res * -1;
+          }
+
+          case 'id':
+          default: {
+            const res = product1.id - product2.id;
+
+            return sortOrder === 'asc' ? res : res * -1;
+          }
+        }
+      });
+    }
 
     return copy;
   }
@@ -128,6 +159,9 @@ export const App = () => {
       electronics: false,
       clothes: false,
     });
+    setSortOrder('');
+    setSortType('');
+    setCount(0);
   }
 
   filteredProducts = filterProductsBy(selectedUser, searchText);
