@@ -19,25 +19,6 @@ function UsersTabs({ selectedUser, users, setSelectedUser }) {
           data="FilterUser"
         />
       ))}
-      {/* <a
-        data-cy="FilterAllUsers"
-        href="#/"
-        className={`${selectedUser === 0 ? 'is-active' : ''}`}
-        onClick={() => setSelectedUser(0)}
-      >
-        All
-      </a>
-      {users.map(user => (
-        <a
-          key={user.id}
-          data-cy="FilterUser"
-          href={`#/${user.id}`}
-          className={`${user.id === selectedUser ? 'is-active' : ''}`}
-          onClick={() => setSelectedUser(user.id)}
-        >
-          {user.name}
-        </a>
-      ))} */}
     </p>
   );
 }
